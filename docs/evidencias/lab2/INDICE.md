@@ -8,3 +8,4 @@
 | E3 | Reserva creada, historial y SMS en Mailpit | [E3_20261209T214357Z.txt](E3_20261209T214357Z.txt) | `cadc6a0` |  |
 | E4 | Línea base de SonarQube Cloud en main | [E4_20261209T215758Z.txt](E4_20261209T215758Z.txt) | `7d3561c` |  |
 | E5 | Hotspots y bus factor del historial; V(G) con Ruff | [E5_20261209T215759Z.txt](E5_20261209T215759Z.txt) | `7d3561c` |  |
+| E8 | Revisión de servicio_citas.py hecha por GitHub Copilot Chat, copiada sin retocar | [E8_revision-ia.md](E8_revision-ia.md) | `8dc166b` | Chat de Copilot en VS Code (no en el PR) |

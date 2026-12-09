@@ -141,3 +141,23 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** guardar la línea base de SonarQube, medir complejidad, hotspots y deuda, y documentar la inyección SQL, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** La E4 pide a la API pública de SonarQube Cloud las siete medidas de la línea base. La E5 cuenta cuántas veces se ha cambiado cada archivo, quién cambia el servicio y la complejidad de cada función con Ruff. Las dos peticiones de C.5 comparan el historial de un paciente con el que devuelve la consulta inyectada, que trae las citas de todos.
 - **Evidencia de ejecución:** Evidencias E4 y E5, y el borrador de aviso de seguridad
+
+## Entrada 16
+
+- **Herramienta:** GitHub Copilot Chat (VS Code), en modo chat, sin cambios en el repositorio
+- **Prompt (literal, copiado tal cual):** Actúa como revisor senior de código Python. Revisa este archivo como si fuera un Pull Request. Para cada problema indica: línea, principio o regla que incumple, gravedad (alta, media, baja) y una propuesta concreta de cambio. Incluye diseño (SOLID), seguridad, pruebas y estilo. [seguido del contenido de `src/citas_api/servicio_citas.py`]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** ninguno aplicado; la revisión completa está en `docs/evidencias/lab2/E8_revision-ia.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F, Pasos F.2 y F.3 (`docs/revision-estructural.md`)
+- **Propósito (para qué lo necesitaba):** la revisión con IA que pide la guía, para auditarla
+- **Qué hace (con mis palabras; línea a línea si es corto):** Copilot lista problemas del servicio con línea, principio, gravedad y propuesta. No apliqué ningún cambio: clasifiqué cada comentario como correcto, discutible o alucinación con una prueba (mis pruebas de caracterización, la salida de Ruff, una ejecución de Python o la documentación de PostgreSQL).
+- **Evidencia de ejecución:** E8
+
+## Entrada 17
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Pegué la revisión de Copilot en el chat, en dos partes]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `docs/revision-estructural.md` (mi tabla SOLID y la tabla de auditoría) y `docs/evidencias/lab2/E8_revision-ia.md` (la revisión de Copilot copiada tal cual)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F, Pasos F.1 y F.3
+- **Propósito (para qué lo necesitaba):** redactar la revisión estructural y la auditoría de la revisión de la IA, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** La primera tabla recoge ocho problemas de diseño del servicio como comentarios de PR con etiqueta, severidad y propuesta. La segunda clasifica los quince comentarios de Copilot con su prueba: la mayoría son correctos, varios discutibles por la solución o la gravedad, y uno mezcla un problema real con una propuesta equivocada («constraint exclusion» y `TSTZRANGE`).
+- **Evidencia de ejecución:** E8 y `docs/revision-estructural.md`
