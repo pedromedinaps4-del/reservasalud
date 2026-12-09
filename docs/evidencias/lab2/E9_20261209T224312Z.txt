@@ -1,0 +1,16 @@
+== EVIDENCIA E9 · alumno=E037 · repo=pedromedinaps4-del/reservasalud · rama=refactor/puertos-adaptadores · commit=5917814 · hora=2026-12-09T22:43:12Z
+== QUÉ DEMUESTRA: Refactorización por pasos y caracterización en verde sin el servicio heredado
+== ORDEN: bash -c git log --oneline main..HEAD; ls src/citas_api/servicio_citas.py 2>&1; pytest -m caracterizacion -q
+
+5917814 refactor: retirar ServicioCitas tras migrar a puertos y adaptadores
+4028256 refactor(api): raíz de composición y nuevo punto de entrada
+face66b refactor(adaptadores): repositorio SQL, notificador SMTP y reloj del sistema
+fd024b9 refactor(aplicacion): casos de uso ReservarCita, CancelarCita y ConsultarHistorial
+2668952 refactor(dominio): errores, modelos y puertos
+72a2877 fix(seguridad): consulta parametrizada en el historial de pacientes
+196059c test: caracterización de citas-api
+ls: src/citas_api/servicio_citas.py: No such file or directory
+...............................                                          [100%]
+31 passed, 14 deselected in 2.13s
+
+== CÓDIGO DE SALIDA: 0
