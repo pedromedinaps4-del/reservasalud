@@ -1,0 +1,11 @@
+== EVIDENCIA E1 · alumno=E037 · repo=pedromedinaps4-del/reservasalud · rama=docs/ia-y-evidencias · commit=8d7ac69 · hora=2026-12-09T17:23:47Z
+== QUÉ DEMUESTRA: Versiones del equipo
+== ORDEN: bash -c python3.12 --version; git --version; docker --version; docker compose version; make --version | head -1
+
+Python 3.12.16
+git version 2.54.0 (Apple Git-157)
+Docker version 29.9.3, build 5457199
+Docker Compose version v5.7.0
+GNU Make 3.81
+
+== CÓDIGO DE SALIDA: 0
