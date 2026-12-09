@@ -1,0 +1,123 @@
+He leído la política de uso de IA de la asignatura.
+
+# Declaración de uso de IA · Lab 2 · E037
+
+> Nota: por indicación del profesor (Dr. Richard, 9/12/2026), los campos «Qué hace» de las entradas 6 a 10 los redacta Claude a partir de lo que entendí de cada paso, y los he revisado.
+
+## Entrada 1
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** Ahora tenemos que hacer la siguiente practica el zip necesario ya esta descargado (adjuntando el PDF de la guía del Lab 2)
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** Órdenes de comprobación: `python3 --version`, `git --version`, `gh --version`, `gh auth status`, `docker --version`, `docker compose version`, `make --version`, `docker run --rm hello-world`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte 0 (comprobar el equipo)
+- **Propósito (para qué lo necesitaba):** Comprobar que el equipo tiene lo necesario para el laboratorio en macOS
+- **Qué hace (con mis palabras; línea a línea si es corto):** Comprueba que Docker arranca contenedores de verdad con el hello-world y que la CLI de GitHub tiene la sesión iniciada en mi cuenta.
+- **Evidencia de ejecución:** Evidencia E1 (docs/evidencias/lab2/E1_*.txt)
+
+## Entrada 2
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** primero abreme el vs code con el codigo y eso
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `cd ~ && cp ~/Downloads/reservasalud-lab2.zip . && unzip -q reservasalud-lab2.zip && cd reservasalud && git log --oneline | head -5 && git tag && code .`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte A, Paso A.1 (descomprimir el repositorio)
+- **Propósito (para qué lo necesitaba):** Descomprimir el repositorio con su historial y abrirlo en VS Code
+- **Qué hace (con mis palabras; línea a línea si es corto):** Descomprime el zip, que ya venía con el historial de Git y la etiqueta `lab2-inicio`, y abre la carpeta en VS Code.
+- **Evidencia de ejecución:** Etiqueta `lab2-inicio` visible en GitHub (Tags)
+
+## Entrada 3
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Captura de pantalla de la terminal con la salida de las órdenes de la Parte 0, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `gh repo create reservasalud --public --source=. --remote=origin --push`, `git push origin --tags` y el bloque del Paso A.3 (Issue, rama `chore/plantilla-pr`, `git mv` de la plantilla, commit, push y `gh pr create`); se usa `python3.12` porque `python3` del Mac es la 3.9
+- **Dónde lo usé (parte, archivo o pregunta):** Parte A, Pasos A.2 y A.3 (publicar el repositorio y primer PR)
+- **Propósito (para qué lo necesitaba):** Crear el repositorio público y activar la plantilla de PR
+- **Qué hace (con mis palabras; línea a línea si es corto):** Crea el repositorio en GitHub subiendo el código local y aplica el flujo de trabajo con issue, rama, commit y pull request.
+- **Evidencia de ejecución:** PR #2 fusionado
+
+## Entrada 4
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** recuerda que seguimos yendo con victor, cuando toque hay que mandarle solicitud y que hay que seguir el formato de la anterior practic (con dos capturas de la salida de A.2 y A.3)
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `gh pr merge 2 --squash --delete-branch`, `git switch main && git pull` y `gh api -X PUT repos/pedromedinaps4-del/reservasalud/collaborators/hutsebautvictor-star -f permission=push`. Además, Claude creó desde el navegador el ruleset «main protegida» (Active, rama por defecto, Restrict deletions, Block force pushes y Require a pull request con 0 aprobaciones); yo introduje el código de verificación de GitHub
+- **Dónde lo usé (parte, archivo o pregunta):** Parte A, Pasos A.4 y A.5 (revisor y protección de main)
+- **Propósito (para qué lo necesitaba):** Fusionar el primer PR, invitar al revisor y proteger main
+- **Qué hace (con mis palabras; línea a línea si es corto):** Activa la protección en `main` para obligar a usar pull requests en vez de subir cambios directos, e invita a Víctor como colaborador al repositorio.
+- **Evidencia de ejecución:** Evidencias E2 y E2b
+
+## Entrada 5
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** hecho (con la salida de la fusión del PR #2 y de la invitación)
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** El bloque del Paso A.6 (Issue, rama `ci/dependabot`, `git mv plantillas/dependabot.yml .github/dependabot.yml`, commit y push) y `gh pr create --body-file` con una descripción en inglés según la plantilla de PR, preparada por Claude. Además, Claude activó desde el navegador Dependency graph, Dependabot alerts, Dependabot security updates y Grouped security updates; después fusioné con `gh pr merge 4 --squash --delete-branch`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte A, Paso A.6 (Dependabot)
+- **Propósito (para qué lo necesitaba):** Activar Dependabot por Pull Request
+- **Qué hace (con mis palabras; línea a línea si es corto):** Configura Dependabot para que detecte fallos de seguridad en las dependencias y abra pull requests automáticamente para actualizarlas.
+- **Evidencia de ejecución:** PR #4 fusionado
+
+## Entrada 6
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** E037 es mi numero
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** El bloque del Paso A.7 (crear `docs/evidencias/estudiante.env` y `docs/lab2-ia.md`, comprobar que no hay archivos de agente) y las órdenes de las evidencias E1, E2 y E2b (en E1, `python3.12` en lugar de `python3`)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte A, Paso A.7 (declaración de IA y evidencias)
+- **Propósito (para qué lo necesitaba):** Preparar la declaración de IA y guardar las primeras evidencias
+- **Qué hace (con mis palabras; línea a línea si es corto):** Guarda mi código E037 en `estudiante.env` y usa `evidencia.sh` para ejecutar cada orden y guardar su salida, con la hora y el código de salida, en `docs/evidencias/lab2/`, apuntándola en `INDICE.md`. La E2 termina con código 1 porque GitHub rechaza el push directo a `main`, lo que demuestra que la protección funciona.
+- **Evidencia de ejecución:** Evidencias E1, E2 y E2b
+
+## Entrada 7
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** bueno vamos a seguir con la practica
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `python3.12 -m venv .venv`, `.venv/bin/pip install -r requirements.txt -r requirements-dev.txt`, `.venv/bin/pip install --no-deps -e .`, `source .venv/bin/activate`, `make arrancar` y `docker compose ps` (equivale a `make entorno`, pero con Python 3.12)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte B, Paso B.1 (entorno y servicios)
+- **Propósito (para qué lo necesitaba):** Crear el entorno virtual con Python 3.12 y arrancar PostgreSQL, Mailpit y la API
+- **Qué hace (con mis palabras; línea a línea si es corto):** Crea el entorno virtual con Python 3.12 (el `python3` del Mac es la 3.9), instala las dependencias y levanta con Docker Compose PostgreSQL, Mailpit y la API.
+- **Evidencia de ejecución:** Salida de `docker compose ps` con los tres servicios en marcha
+
+## Entrada 8
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Captura de pantalla de la terminal con la salida de `make arrancar` y `docker compose ps`, y el archivo de texto con la salida de la instalación]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** Dos órdenes `curl` (POST /citas y GET /pacientes/600111333/citas) con los puertos 18000 y 18025 del `compose.yaml` (la guía dice 8000 y 8025)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte B, Paso B.2 (reservar una cita)
+- **Propósito (para qué lo necesitaba):** Reservar una cita de prueba y ver el SMS en Mailpit
+- **Qué hace (con mis palabras; línea a línea si es corto):** El POST reserva una cita de prueba y el GET lista las citas de ese paciente. Uso los puertos 18000 y 18025 porque son los que vienen en el `compose.yaml`.
+- **Evidencia de ejecución:** Evidencia E3
+
+## Entrada 9
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de pantalla de la terminal con la reserva, de /docs y de Mailpit, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** Cinco órdenes `curl` a POST /citas, cada una incumpliendo una regla distinta (especialidad desconocida, sábado, hora antes de abrir, minuto que no es múltiplo de 15 y teléfono corto)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte B, Paso B.3 (reglas de negocio)
+- **Propósito (para qué lo necesitaba):** Comprobar que la API rechaza solicitudes por motivos distintos
+- **Qué hace (con mis palabras; línea a línea si es corto):** Cada `curl` manda una reserva que incumple una regla distinta, y la API la rechaza con un 422 y el motivo.
+- **Evidencia de ejecución:** Salida de las cinco órdenes en la bitácora de la sesión 1
+
+## Entrada 10
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** donde esta el menu / que codigo hace falta? / mis prompt son literlamente capturas de pantalla, como podemos meter eso en la declaracion de ia?
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
+- **Dónde lo usé (parte, archivo o pregunta):** Partes 0 y A (abrir la terminal de VS Code, qué es el código de clase y cómo declarar los prompts que son capturas)
+- **Propósito (para qué lo necesitaba):** dudas, usando la IA como tutor
+- **Qué hace (con mis palabras; línea a línea si es corto):** No hubo código: solo dudas sobre dónde estaba la terminal de VS Code, qué era el código E037 y cómo declarar los prompts que eran capturas.
+- **Evidencia de ejecución:** no aplica
+
+
+<!--
+Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
+numerando las entradas (## Entrada 1, ## Entrada 2…). La entrada de ejemplo sin tocar no cuenta.
+Los siete campos son obligatorios; si fue solo como tutor o para la ortografía, escribid
+«no aplica» en «Código recibido» y en «Evidencia de ejecución».
+
+## Entrada N
+
+- **Herramienta:**
+- **Prompt (literal, copiado tal cual):**
+- **Código recibido (el fragmento, o la ruta del archivo donde está):**
+- **Dónde lo usé (parte, archivo o pregunta):**
+- **Propósito (para qué lo necesitaba):**
+- **Qué hace (con mis palabras; línea a línea si es corto):**
+- **Evidencia de ejecución:**
+-->
