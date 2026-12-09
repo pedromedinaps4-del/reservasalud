@@ -154,6 +154,84 @@ La segunda petición devuelve las citas de otros pacientes. He abierto un borrad
 
 ## Sesión 2 (Partes D a F)
 
+### Parte D: plan de ACS v0.1 y ADR-0001
+
+El plan (`docs/quality/PLAN-ACS.md`) y la ADR-0001 (`docs/adr/0001-arquitectura-hexagonal.md`) van en su propio PR, con revisión del compañero asignado.
+
+### Paso E.2: caracterizar la reserva
+
+`tests/caracterizacion/test_reservar.py`: 12 casos. Al fijar la última fila de la tabla he visto que, si hay una cita de cardiología a las 10:00 (dura hasta las 10:45), la de las 10:15 **también** se asigna a la Dra. Lucía Ferrer, porque la comprobación de «ocupado» solo compara la hora de inicio exacta. En una clínica real esperaría que fuera al Dr. Andrés Molina. Lo dejo fijado tal cual con un comentario y abro un Issue; no lo corrijo en este lab.
+
+### Paso E.3: horario, partición de equivalencia y valores límite
+
+La condición en `reservar` es `inicio.time() < time(8, 0) or inicio.time() > time(19, 30)`: usa `<` y `>`, así que 08:00 y 19:30 son válidos.
+
+| Clase de equivalencia de la hora de inicio | ¿Válida o no válida? | Representante elegido |
+|---|---|---|
+| Antes de la apertura | No válida (422 «Fuera del horario de consulta») | 07:45 |
+| Dentro del horario, en múltiplos de 15 minutos | Válida (201) | 12:00 |
+| Después del último inicio permitido | No válida (422 «Fuera del horario de consulta») | 19:45 |
+| Minuto que no es múltiplo de 15 | No válida (422 «Las citas empiezan cada 15 minutos») | 10:10 |
+| Sábado o domingo | No válida (422 «La consulta no abre en fin de semana») | Sábado a las 10:00 |
+
+| Límite | Valor justo debajo | Valor en el límite | Valor justo encima |
+|---|---|---|---|
+| Apertura (08:00), con paso de 15 min | 07:45 → 422 | 08:00 → 201 | 08:15 → 201 |
+| Último inicio (19:30), con paso de 15 min | 19:15 → 201 | 19:30 → 201 | 19:45 → 422 |
+
+En `tests/caracterizacion/test_horario.py` las dos tablas son una prueba parametrizada con `ids` legibles, más la del sábado. La pregunta incómoda: una cita de cardiología a las 19:30 termina a las 20:15, fuera del horario, y la API **la acepta**, porque la regla solo mira la hora de inicio, no la de fin. También queda fijado.
+
+### Paso E.4: cancelación e historial
+
+`tests/caracterizacion/test_cancelar_historial.py`: 7 pruebas (cancelar con antelación con su SMS, cancelar dos veces, cita inexistente, el hueco se libera, historial ordenado y con estado, paciente sin citas y especialidades).
+
+**La regla de las 24 horas no la he podido probar.** Para que la cita empiece en menos de 24 horas tendría que ser mañana, pero mañana puede ser sábado o pueden ser ya más de las 19:30. La prueba pasaría o fallaría según el día y la hora en que se ejecute: sería no determinista, porque `cancelar` compara con `datetime.now()` y no puedo controlar ese reloj desde la prueba. Lo mismo pasa con «la cita ya ha pasado»: no puedo crear una cita en el pasado por la API. Se podrá probar en la Parte G, cuando el reloj sea un puerto.
+
+Resultado: `pytest -m caracterizacion -v` → **30 pruebas en verde** (contando cada caso parametrizado), en unos segundos y con PostgreSQL y Mailpit arrancados.
+
+
+### Paso E.5: corregir la inyección SQL con la prueba primero (E7a, E7b y E6)
+
+1. Escribí `tests/caracterizacion/test_seguridad.py`: reserva una cita para +34600111222 y pide el historial con el «teléfono» `x' OR '1'='1`. Lo que debería pasar es que no devuelva nada.
+2. **E7a (rojo):** la prueba falla, con código de salida 1: la API devuelve la cita del otro paciente (Dr. Pablo Santos, dermatología).
+3. Corregí `historial`: la consulta ahora es un texto fijo con un parámetro con nombre (`WHERE telefono = :t`) y el teléfono viaja aparte (`{"t": tel}`), igual que las demás consultas del archivo. Así la base de datos trata el valor siempre como dato y nunca como parte del SQL.
+4. **E7b (verde):** la misma prueba pasa.
+5. **E6:** la suite de caracterización completa sigue en verde (31 pruebas). He cambiado un comportamiento a propósito, y solo ese.
+
 ## Sesión 3 (Partes G y H)
+
+### Parte G: refactorización a puertos y adaptadores
+
+Cinco commits, uno por paso (G.2 a G.6), con `pytest -m caracterizacion -q` en verde (31 passed) después de G.5 y después de borrar `servicio_citas.py` (evidencia E9).
+
+**¿Qué tres «flechas rojas» del mapa de la Parte B se han convertido en puertos? ¿Por qué el reloj es un puerto y no una llamada a `datetime.now()`?** Las tres: PostgreSQL es ahora el puerto `RepositorioCitas` (adaptador `RepositorioCitasSQL`), el servidor SMTP es el puerto `Notificador` (adaptador `NotificadorSMTP`) y el reloj del sistema es el puerto `Reloj` (adaptador `RelojSistema`). El reloj es un puerto porque la hora actual también es una dependencia externa: si el caso de uso llama a `datetime.now()`, el resultado de las reglas «no se reserva en el pasado» y «se cancela con 24 horas de antelación» depende del momento en que se ejecute la prueba. Con el puerto, en las pruebas le paso un `RelojFijo` y «ahora» es siempre el mismo instante, así que puedo probar exactamente 24 h, 24 h y 1 min o 23 h 59 min de antelación a cualquier hora del día.
+
+### Paso G.8: tiempo y determinismo de la suite (E10a y E10b)
+
+Medición con `scripts/medir_suites.sh` (cinco ejecuciones de cada suite):
+
+```text
+car 31 pruebas · media 1.422 s · 45.9 ms/prueba
+uni 14 pruebas · media 0.016 s · 1.1 ms/prueba
+```
+
+1. **Pregunta:** cuando citas-api tenga 400 pruebas, ¿cuánto tardará la suite si todas fueran como las de caracterización y cuánto si el 90 % fueran unitarias?
+2. **Datos:** tc = 45,9 ms; tu = 1,1 ms; N = 400; f = 0,9.
+3. **Fórmula:** Ttodas = N × tc. Tpirámide = f × N × tu + (1 − f) × N × tc.
+4. **Sustitución:**
+   - Ttodas = 400 × 45,9 ms = 18 360 ms = 18,36 s.
+   - Tpirámide = 0,9 × 400 × 1,1 ms + 0,1 × 400 × 45,9 ms = 396 ms + 1 836 ms = 2 232 ms ≈ 2,23 s.
+   - Cociente = 18,36 / 2,23 ≈ 8,2.
+5. **Comprobación de sentido:** el cociente (8,2) está entre 1 y tc / tu = 45,9 / 1,1 ≈ 41,7, como debe.
+6. **Interpretación y decisión:** con la pirámide la suite es unas 8 veces más rápida. Mi suite unitaria **cumple RC-3** del plan: las 14 pruebas tardan 0,016 s de media (muy por debajo de 5 s), pasan con Docker parado (E10b: `docker ps` no lista ningún contenedor) y dan el mismo resultado en las cinco ejecuciones (14 passed las cinco veces). Y **la prueba de las 24 horas ya es determinista**: usa un `RelojFijo` y pasa igual a cualquier hora y cualquier día, cosa que en la Parte E era imposible.
+
+
+### Parte H: la arquitectura como prueba (E11a y E11b)
+
+Tres contratos de import-linter en `pyproject.toml`: capas (`api > adaptadores > aplicacion > dominio`), el dominio no importa frameworks ni infraestructura, y los casos de uso no importan tecnología. Con el código refactorizado: `Contracts: 3 kept, 0 broken`.
+
+**Prueba de fuego (E11a):** añadí `import smtplib` y `from sqlalchemy import text` al principio de `dominio/modelos.py`. `lint-imports` terminó con código 1 y **dos** contratos BROKEN: el del dominio y el de los casos de uso. Después deshice el cambio con `git restore` y volvió a salir 3 kept, 0 broken (E11b).
+
+**¿Por qué se rompe también el contrato de los casos de uso si no he tocado `aplicacion/`? ¿Qué dice eso de las dependencias transitivas?** Porque `aplicacion/citas.py` importa `citas_api.dominio.modelos`, y `modelos` ahora importa `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de esos módulos aunque no los importen directamente, y el contrato `forbidden` prohíbe tanto las dependencias directas como las indirectas. Una dependencia transitiva se hereda: basta un import en la capa de abajo para contaminar todas las que dependen de ella, y en una revisión que solo mira el diff de `modelos.py` no se vería que también afecta a `aplicacion/`. Por eso conviene comprobarlo con una herramienta que recorra todo el grafo.
 
 ## Sesión 4 (Partes I y J)

@@ -151,3 +151,73 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** redactar el plan de ACS v0.1 con los requisitos RC-n a partir de mi línea base y la ADR de la arquitectura hexagonal, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** El plan fija qué es citas-api, la línea base de la Parte C, seis requisitos medibles (seguridad, arquitectura, pruebas sin Docker, V(G) ≤ 10, cobertura nueva ≥ 80 % y un SLO para el Lab 5), la normativa, los roles, cuándo está terminado un PR, los gates G0 a G6 con sus cinco elementos, los plazos de seguridad, las métricas y los riesgos. La ADR explica por qué pasamos a puertos y adaptadores con los datos de la Parte C, qué otras opciones había y con qué indicador sabremos si nos equivocamos.
 - **Evidencia de ejecución:** PR del plan de ACS v0.1
+
+## Entrada 14
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** vamos a seguir con todo lo que no dependa de fusionar PRs
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_reservar.py`, `tests/caracterizacion/test_horario.py`, `tests/caracterizacion/test_cancelar_historial.py` y la parte E de la sesión 2 en `docs/lab2-bitacora.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Pasos E.2 a E.4
+- **Propósito (para qué lo necesitaba):** fijar con pruebas lo que hace hoy citas-api antes de refactorizar, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Cada prueba sigue preparar, actuar y comprobar: hace una o varias reservas o cancelaciones con el `TestClient` y comprueba la respuesta completa y el SMS en Mailpit. Las entradas no válidas y las horas del horario van en pruebas parametrizadas, una por caso. Dos pruebas fijan comportamientos raros sin corregirlos: el solapamiento de cardiología a las 10:00 y 10:15, y la cita de las 19:30 que termina a las 20:15.
+- **Evidencia de ejecución:** `pytest -m caracterizacion -v` con 30 pruebas en verde (evidencia E6 tras la corrección del Paso E.5)
+
+## Entrada 15
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con el PR #15 creado y la evidencia E7a en rojo, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_seguridad.py` (el de la guía) y el cambio en `historial` de `src/citas_api/servicio_citas.py`: `" WHERE telefono = :t ORDER BY inicio"` con `{"t": tel}` en lugar del f-string
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.5
+- **Propósito (para qué lo necesitaba):** corregir la inyección SQL del historial con una prueba de regresión escrita antes
+- **Qué hace (con mis palabras; línea a línea si es corto):** La prueba reserva una cita de un paciente y pide el historial con un teléfono que intenta inyectar `OR '1'='1'`; espera una lista vacía. La corrección deja la consulta fija con el marcador `:t` y pasa el teléfono como parámetro, así que PostgreSQL lo compara como texto y la condición inyectada ya no se ejecuta.
+- **Evidencia de ejecución:** E7a (rojo, código 1), E7b (verde) y E6 (suite completa en verde)
+
+## Entrada 16
+
+- **Herramienta:** GitHub Copilot Chat (VS Code), en modo chat, sin cambios en el repositorio
+- **Prompt (literal, copiado tal cual):** Actúa como revisor senior de código Python. Revisa este archivo como si fuera un Pull Request. Para cada problema indica: línea, principio o regla que incumple, gravedad (alta, media, baja) y una propuesta concreta de cambio. Incluye diseño (SOLID), seguridad, pruebas y estilo. [seguido del contenido de `src/citas_api/servicio_citas.py`]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** ninguno aplicado; la revisión completa está en `docs/evidencias/lab2/E8_revision-ia.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F, Pasos F.2 y F.3 (`docs/revision-estructural.md`)
+- **Propósito (para qué lo necesitaba):** la revisión con IA que pide la guía, para auditarla
+- **Qué hace (con mis palabras; línea a línea si es corto):** Copilot lista problemas del servicio con línea, principio, gravedad y propuesta. No apliqué ningún cambio: clasifiqué cada comentario como correcto, discutible o alucinación con una prueba (mis pruebas de caracterización, la salida de Ruff, una ejecución de Python o la documentación de PostgreSQL).
+- **Evidencia de ejecución:** E8
+
+## Entrada 17
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Pegué la revisión de Copilot en el chat, en dos partes]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `docs/revision-estructural.md` (mi tabla SOLID y la tabla de auditoría) y `docs/evidencias/lab2/E8_revision-ia.md` (la revisión de Copilot copiada tal cual)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F, Pasos F.1 y F.3
+- **Propósito (para qué lo necesitaba):** redactar la revisión estructural y la auditoría de la revisión de la IA, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** La primera tabla recoge ocho problemas de diseño del servicio como comentarios de PR con etiqueta, severidad y propuesta. La segunda clasifica los quince comentarios de Copilot con su prueba: la mayoría son correctos, varios discutibles por la solución o la gravedad, y uno mezcla un problema real con una propuesta equivocada («constraint exclusion» y `TSTZRANGE`).
+- **Evidencia de ejecución:** E8 y `docs/revision-estructural.md`
+
+## Entrada 18
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Captura de la terminal con el PR de la Parte F creado, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `src/citas_api/dominio/errores.py`, `modelos.py` y `puertos.py` (los de la guía), `src/citas_api/aplicacion/citas.py` (`ReservarCita` de la guía; `CancelarCita` y `ConsultarHistorial` completados), `src/citas_api/adaptadores/` (repositorio SQL completado, notificador SMTP y reloj del sistema), `src/citas_api/api/app.py` y `src/citas_api/main.py` (los de la guía, con los puertos por defecto del heredado) y el bloque de órdenes que hace un commit por paso
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Pasos G.2 a G.6
+- **Propósito (para qué lo necesitaba):** refactorizar citas-api a puertos y adaptadores sin cambiar su comportamiento
+- **Qué hace (con mis palabras; línea a línea si es corto):** El dominio tiene las reglas como funciones puras que reciben la hora como parámetro y lanzan errores propios, sin HTTP. Los puertos son tres Protocol (repositorio, notificador y reloj). Los casos de uso reciben esos puertos por el constructor y solo hablan con el exterior a través de ellos. Los adaptadores implementan los puertos con SQLAlchemy, smtplib y `datetime.now()`. `app.py` es la raíz de composición: elige los adaptadores reales y traduce los errores de dominio a 404, 409 o 422. Cada paso se commiteó solo si las pruebas de caracterización seguían en verde.
+- **Evidencia de ejecución:** E9 (commits por paso y 31 pruebas de caracterización en verde sin `servicio_citas.py`)
+
+## Entrada 19
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con los commits de la refactorización y las evidencias E9, E10a y E10b, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/unit/dobles.py` (el de la guía), `tests/unit/test_casos_de_uso.py` (las dos de la guía y el resto completadas), `tests/unit/test_api.py`, y la sesión 3 (Parte G) de `docs/lab2-bitacora.md` con el cálculo de la pirámide
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Pasos G.7 y G.8
+- **Propósito (para qué lo necesitaba):** probar las reglas sin Docker con dobles y medir la diferencia de tiempo, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** El repositorio en memoria es un fake, el notificador espía guarda los SMS que se habrían enviado y el reloj fijo es un stub que siempre devuelve la misma hora. Con ellos pruebo los casos de uso: sin profesionales libres no se envía SMS, cancelar una cita inexistente o pasada falla, y la regla de las 24 horas con sus valores límite (24 h 1 min y 24 h exactas se permiten, 23 h 59 min no). `test_api.py` monta la app con `crear_app` y los dobles y comprueba que los errores se traducen a 404 y 422.
+- **Evidencia de ejecución:** E10a (medición) y E10b (14 pruebas unitarias en verde con Docker parado)
+
+## Entrada 20
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con el PR #23 creado y `lint-imports` con 3 kept, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** la configuración `[tool.importlinter]` de `pyproject.toml` (la de la guía), los dos imports temporales de la prueba de fuego, `docs/adr/0002-arquitectura-como-prueba.md` y la Parte H de `docs/lab2-bitacora.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte H, Pasos H.1 a H.3
+- **Propósito (para qué lo necesitaba):** convertir la arquitectura de la ADR-0001 en una prueba automática y documentar la decisión, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** import-linter construye el grafo de imports de `citas_api` (incluidos los paquetes externos) y comprueba tres contratos: que cada capa solo importe las de debajo, que el dominio no importe frameworks ni infraestructura y que los casos de uso no importen tecnología. Los dos imports de la prueba de fuego sirven para ver que el control falla de verdad, también por una dependencia transitiva.
+- **Evidencia de ejecución:** E11a (dos contratos rotos, código 1) y E11b (3 kept, 0 broken)
