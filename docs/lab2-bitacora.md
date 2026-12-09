@@ -81,6 +81,77 @@ flowchart LR
 **¿Cuántas flechas rojas me han salido y qué significa para probar `reservar` sin Docker?** Tres: PostgreSQL, el servidor SMTP y el reloj del sistema. `ServicioCitas` crea esas dependencias él mismo dentro de la clase, así que no puedo cambiarlas por dobles. Para probar `reservar` necesito la base de datos y Mailpit levantados con Docker, y el resultado depende del día y la hora en que se ejecute la prueba (por ejemplo, la regla del pasado o la de las 24 horas). Las pruebas son lentas y no deterministas.
 
 
+### Paso C.1: línea base en SonarQube Cloud (E4)
+
+Proyecto `pedromedinaps4-del_reservasalud`, análisis automático sobre `main` (commit cadc6a0).
+
+| Medida | Valor | Qué me dice |
+|---|---|---|
+| Lines of Code | 622 | Es un proyecto pequeño; cuenta también los scripts `.sh`, el Dockerfile y los YAML, no solo `src/`. |
+| Maintainability rating e issues | A · 27 issues abiertos (18 code smells y 9 vulnerabilidades) | La nota de mantenibilidad es la mejor posible, pero hay bastantes issues. Los 18 code smells son todos «usa `[[` en vez de `[`» en los scripts del curso, no en la aplicación. |
+| Technical Debt | 36 min | Arreglar los code smells costaría poco más de media hora. |
+| Technical Debt Ratio | 0,2 % | Muy por debajo del 5 % que marca el límite de la A. |
+| Security issues y Security Hotspots | 9 vulnerabilidades (Security rating E) · 0 hotspots | La seguridad es lo peor: hay un BLOCKER de inyección SQL en `historial` y contraseñas de PostgreSQL escritas en el código y en `compose.yaml`. |
+| Duplications | 0,0 % | No hay código duplicado. |
+
+### Paso C.2: Ruff y la complejidad ciclomática
+
+`ruff check src` solo encuentra un problema: B904 en `reservar` (un `raise` dentro de un `except` sin `from err`). Con el umbral de C901 a 1:
+
+```text
+crear_tablas  V(G) = 3
+reservar      V(G) = 13
+cancelar      V(G) = 5
+historial     V(G) = 2
+```
+
+**Cálculo de V(G) para `cancelar`:** tiene 4 `if` (la cita no existe, ya cancelada, ya pasada y menos de 24 horas) y ningún `for`, `while` ni `except`. El `with` y los `raise` no cuentan. P = 4, así que V(G) = P + 1 = 4 + 1 = 5, igual que Ruff. Necesita al menos 5 pruebas. Hoy, sin controlar el reloj, solo puedo escribir de forma fiable 3: la cita que no existe (404), la ya cancelada (409) y la cancelación correcta de una cita lejana. La de «ya ha pasado» no se puede crear por la API, porque `reservar` no deja reservar en el pasado, y la de las 24 horas depende de la hora a la que se ejecute la prueba, porque las dos comparan con `datetime.now()`.
+
+**Valor de Ruff para `reservar`:** 13.
+
+**Umbral que propongo para el código nuevo:** V(G) ≤ 10, el valor por defecto de Ruff y el clásico de McCabe. Por encima de 10 una función necesita demasiadas pruebas para cubrir sus caminos y cuesta entenderla. `reservar`, con 13, ya lo supera: es la candidata a partirse en la refactorización.
+
+### Paso C.3: hotspots y bus factor (E5)
+
+Datos sacados del historial hasta `lab2-inicio` (15 commits):
+
+| Archivo | Cambios (commits) | Suma de V(G) de sus funciones | Cambios × V(G) |
+|---|---|---|---|
+| `src/citas_api/servicio_citas.py` | 10 | 1 + 3 + 13 + 5 + 2 = 24 | 240 |
+| `src/citas_api/main.py` | 3 | 5 funciones con V(G) = 1 → 5 | 15 |
+
+**¿Qué archivo es el hotspot y por cuánto?** `servicio_citas.py`, con 240 frente a 15: dieciséis veces más que `main.py`. Es el que más cambia y el más complejo.
+
+**¿Qué porcentaje de sus cambios hizo una sola persona y qué riesgo supone?** Marta Ruiz hizo 8 de los 10 commits, el 80 %. Óscar Lema hizo los otros 2. El bus factor es prácticamente 1: si Marta se va, nadie más conoce bien el archivo que concentra todas las reglas de negocio, y cualquier cambio será lento y arriesgado.
+
+**¿Cuántos de los 15 mensajes siguen Conventional Commits?** 4: `chore: punto de partida del Lab 2`, `feat(dominio): módulo agenda para la refactorización`, `docs: README` y `fix: cardiología dura 45 minutos`. Los otros 11 no tienen tipo (por ejemplo «hotfix horario hasta 19:30» o «wip justificantes»).
+
+### Paso C.4: ratio de deuda técnica
+
+1. **Pregunta:** ¿qué parte del coste de escribir citas-api habría que invertir para quitar su deuda, y qué calificación le toca?
+2. **Datos:** L = 622 líneas; D = 36 min; c = 30 min/línea.
+3. **Fórmula:** Ratio = D / (c × L).
+4. **Sustitución:** Ratio = 36 min / (30 min/línea × 622 líneas) = 36 / 18 660 = 0,0019 = 0,19 %.
+5. **Comprobación:** redondeado da 0,2 %, igual que el `sqale_debt_ratio` de la E4. Está entre 0 % y 100 %, como debe.
+6. **Interpretación:** 0,19 % es menor que 5 %, así que la calificación de mantenibilidad es **A**. No refleja el miedo del equipo a tocar el código. El ratio solo suma code smells, y los que hay están en los scripts. No ve que `reservar` tenga V(G) 13, que `ServicioCitas` dependa de la base de datos, del SMTP y del reloj, ni que el 80 % de los cambios del hotspot sean de una persona. Por eso el plan no puede fiarse de una sola métrica.
+
+### Paso C.5: inyección SQL en el historial
+
+`historial` mete el teléfono que llega en la URL directamente en la consulta con un f-string (`WHERE telefono = '{tel}'`), sin parámetros. Con mi API local:
+
+```text
+/pacientes/600111333/citas           -> 1 cita (solo la del paciente)
+/pacientes/x' OR '1'='1/citas        -> 2 citas (las de todos los pacientes)
+```
+
+La segunda petición devuelve las citas de otros pacientes. He abierto un borrador privado de aviso de seguridad en GitHub, GHSA-mxqm-8g99-8pw7 («Inyección SQL en el historial de pacientes», paquete citas-api, versión 0.9.0, severidad crítica, CWE-89). Solo lo ven los administradores del repositorio.
+
+**¿Qué severidad le he asignado y por qué?** Crítica. Cualquiera, sin autenticarse y con una sola petición, puede leer las citas de todos los pacientes: datos de salud, categoría especial del RGPD. Además, como la consulta se construye con texto, un atacante podría intentar algo más que leer.
+
+**¿De cuánto tiempo dispongo para corregirla?** Según el plan de ReservaSalud, una vulnerabilidad crítica se corrige en 48 horas.
+
+**¿La detectó SonarQube en C.1 y cómo la clasificó?** Sí: es la regla `pythonsecurity:S3649`, «SQL Injection via HTTP request in ServicioCitas.historial()», tipo vulnerabilidad y severidad BLOCKER, y por ella la seguridad tiene una E. Pero aparece mezclada entre las 9 vulnerabilidades, junto a avisos menores, y la nota general de mantenibilidad sigue siendo A: si solo miras la portada no salta a la vista. No la corrijo todavía; en la Parte E escribiré primero la prueba en rojo.
+
 ## Sesión 2 (Partes D a F)
 
 ## Sesión 3 (Partes G y H)
