@@ -226,4 +226,12 @@ uni 14 pruebas · media 0.016 s · 1.1 ms/prueba
 6. **Interpretación y decisión:** con la pirámide la suite es unas 8 veces más rápida. Mi suite unitaria **cumple RC-3** del plan: las 14 pruebas tardan 0,016 s de media (muy por debajo de 5 s), pasan con Docker parado (E10b: `docker ps` no lista ningún contenedor) y dan el mismo resultado en las cinco ejecuciones (14 passed las cinco veces). Y **la prueba de las 24 horas ya es determinista**: usa un `RelojFijo` y pasa igual a cualquier hora y cualquier día, cosa que en la Parte E era imposible.
 
 
+### Parte H: la arquitectura como prueba (E11a y E11b)
+
+Tres contratos de import-linter en `pyproject.toml`: capas (`api > adaptadores > aplicacion > dominio`), el dominio no importa frameworks ni infraestructura, y los casos de uso no importan tecnología. Con el código refactorizado: `Contracts: 3 kept, 0 broken`.
+
+**Prueba de fuego (E11a):** añadí `import smtplib` y `from sqlalchemy import text` al principio de `dominio/modelos.py`. `lint-imports` terminó con código 1 y **dos** contratos BROKEN: el del dominio y el de los casos de uso. Después deshice el cambio con `git restore` y volvió a salir 3 kept, 0 broken (E11b).
+
+**¿Por qué se rompe también el contrato de los casos de uso si no he tocado `aplicacion/`? ¿Qué dice eso de las dependencias transitivas?** Porque `aplicacion/citas.py` importa `citas_api.dominio.modelos`, y `modelos` ahora importa `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de esos módulos aunque no los importen directamente, y el contrato `forbidden` prohíbe tanto las dependencias directas como las indirectas. Una dependencia transitiva se hereda: basta un import en la capa de abajo para contaminar todas las que dependen de ella, y en una revisión que solo mira el diff de `modelos.py` no se vería que también afecta a `aplicacion/`. Por eso conviene comprobarlo con una herramienta que recorra todo el grafo.
+
 ## Sesión 4 (Partes I y J)

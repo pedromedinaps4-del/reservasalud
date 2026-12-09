@@ -181,3 +181,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** probar las reglas sin Docker con dobles y medir la diferencia de tiempo, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** El repositorio en memoria es un fake, el notificador espía guarda los SMS que se habrían enviado y el reloj fijo es un stub que siempre devuelve la misma hora. Con ellos pruebo los casos de uso: sin profesionales libres no se envía SMS, cancelar una cita inexistente o pasada falla, y la regla de las 24 horas con sus valores límite (24 h 1 min y 24 h exactas se permiten, 23 h 59 min no). `test_api.py` monta la app con `crear_app` y los dobles y comprueba que los errores se traducen a 404 y 422.
 - **Evidencia de ejecución:** E10a (medición) y E10b (14 pruebas unitarias en verde con Docker parado)
+
+## Entrada 20
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con el PR #23 creado y `lint-imports` con 3 kept, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** la configuración `[tool.importlinter]` de `pyproject.toml` (la de la guía), los dos imports temporales de la prueba de fuego, `docs/adr/0002-arquitectura-como-prueba.md` y la Parte H de `docs/lab2-bitacora.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte H, Pasos H.1 a H.3
+- **Propósito (para qué lo necesitaba):** convertir la arquitectura de la ADR-0001 en una prueba automática y documentar la decisión, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** import-linter construye el grafo de imports de `citas_api` (incluidos los paquetes externos) y comprueba tres contratos: que cada capa solo importe las de debajo, que el dominio no importe frameworks ni infraestructura y que los casos de uso no importen tecnología. Los dos imports de la prueba de fuego sirven para ver que el control falla de verdad, también por una dependencia transitiva.
+- **Evidencia de ejecución:** E11a (dos contratos rotos, código 1) y E11b (3 kept, 0 broken)
