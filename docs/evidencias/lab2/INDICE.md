@@ -11,6 +11,7 @@
 | E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261209T221251Z.txt](E7a_20261209T221251Z.txt) | `196059c` |  |
 | E7b | Prueba de inyección SQL en verde tras la consulta parametrizada | [E7b_20261209T221439Z.txt](E7b_20261209T221439Z.txt) | `196059c` |  |
 | E6 | Suite de caracterización completa en verde | [E6_20261209T221441Z.txt](E6_20261209T221441Z.txt) | `196059c` |  |
+| E8 | Revisión de servicio_citas.py hecha por GitHub Copilot Chat, copiada sin retocar | [E8_revision-ia.md](E8_revision-ia.md) | `8dc166b` | Chat de Copilot en VS Code (no en el PR) |
 | E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261209T224312Z.txt](E9_20261209T224312Z.txt) | `5917814` |  |
 | E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261209T224321Z.txt](E10a_20261209T224321Z.txt) | `b6a870c` |  |
 | E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261209T224337Z.txt](E10b_20261209T224337Z.txt) | `b6a870c` |  |
