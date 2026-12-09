@@ -141,3 +141,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** guardar la línea base de SonarQube, medir complejidad, hotspots y deuda, y documentar la inyección SQL, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** La E4 pide a la API pública de SonarQube Cloud las siete medidas de la línea base. La E5 cuenta cuántas veces se ha cambiado cada archivo, quién cambia el servicio y la complejidad de cada función con Ruff. Las dos peticiones de C.5 comparan el historial de un paciente con el que devuelve la consulta inyectada, que trae las citas de todos.
 - **Evidencia de ejecución:** Evidencias E4 y E5, y el borrador de aviso de seguridad
+
+## Entrada 14
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** vamos a seguir con todo lo que no dependa de fusionar PRs
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_reservar.py`, `tests/caracterizacion/test_horario.py`, `tests/caracterizacion/test_cancelar_historial.py` y la parte E de la sesión 2 en `docs/lab2-bitacora.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Pasos E.2 a E.4
+- **Propósito (para qué lo necesitaba):** fijar con pruebas lo que hace hoy citas-api antes de refactorizar, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Cada prueba sigue preparar, actuar y comprobar: hace una o varias reservas o cancelaciones con el `TestClient` y comprueba la respuesta completa y el SMS en Mailpit. Las entradas no válidas y las horas del horario van en pruebas parametrizadas, una por caso. Dos pruebas fijan comportamientos raros sin corregirlos: el solapamiento de cardiología a las 10:00 y 10:15, y la cita de las 19:30 que termina a las 20:15.
+- **Evidencia de ejecución:** `pytest -m caracterizacion -v` con 30 pruebas en verde (evidencia E6 tras la corrección del Paso E.5)

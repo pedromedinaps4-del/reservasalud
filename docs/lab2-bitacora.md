@@ -154,6 +154,42 @@ La segunda petición devuelve las citas de otros pacientes. He abierto un borrad
 
 ## Sesión 2 (Partes D a F)
 
+### Parte D: plan de ACS v0.1 y ADR-0001
+
+El plan (`docs/quality/PLAN-ACS.md`) y la ADR-0001 (`docs/adr/0001-arquitectura-hexagonal.md`) van en su propio PR, con revisión del compañero asignado.
+
+### Paso E.2: caracterizar la reserva
+
+`tests/caracterizacion/test_reservar.py`: 12 casos. Al fijar la última fila de la tabla he visto que, si hay una cita de cardiología a las 10:00 (dura hasta las 10:45), la de las 10:15 **también** se asigna a la Dra. Lucía Ferrer, porque la comprobación de «ocupado» solo compara la hora de inicio exacta. En una clínica real esperaría que fuera al Dr. Andrés Molina. Lo dejo fijado tal cual con un comentario y abro un Issue; no lo corrijo en este lab.
+
+### Paso E.3: horario, partición de equivalencia y valores límite
+
+La condición en `reservar` es `inicio.time() < time(8, 0) or inicio.time() > time(19, 30)`: usa `<` y `>`, así que 08:00 y 19:30 son válidos.
+
+| Clase de equivalencia de la hora de inicio | ¿Válida o no válida? | Representante elegido |
+|---|---|---|
+| Antes de la apertura | No válida (422 «Fuera del horario de consulta») | 07:45 |
+| Dentro del horario, en múltiplos de 15 minutos | Válida (201) | 12:00 |
+| Después del último inicio permitido | No válida (422 «Fuera del horario de consulta») | 19:45 |
+| Minuto que no es múltiplo de 15 | No válida (422 «Las citas empiezan cada 15 minutos») | 10:10 |
+| Sábado o domingo | No válida (422 «La consulta no abre en fin de semana») | Sábado a las 10:00 |
+
+| Límite | Valor justo debajo | Valor en el límite | Valor justo encima |
+|---|---|---|---|
+| Apertura (08:00), con paso de 15 min | 07:45 → 422 | 08:00 → 201 | 08:15 → 201 |
+| Último inicio (19:30), con paso de 15 min | 19:15 → 201 | 19:30 → 201 | 19:45 → 422 |
+
+En `tests/caracterizacion/test_horario.py` las dos tablas son una prueba parametrizada con `ids` legibles, más la del sábado. La pregunta incómoda: una cita de cardiología a las 19:30 termina a las 20:15, fuera del horario, y la API **la acepta**, porque la regla solo mira la hora de inicio, no la de fin. También queda fijado.
+
+### Paso E.4: cancelación e historial
+
+`tests/caracterizacion/test_cancelar_historial.py`: 7 pruebas (cancelar con antelación con su SMS, cancelar dos veces, cita inexistente, el hueco se libera, historial ordenado y con estado, paciente sin citas y especialidades).
+
+**La regla de las 24 horas no la he podido probar.** Para que la cita empiece en menos de 24 horas tendría que ser mañana, pero mañana puede ser sábado o pueden ser ya más de las 19:30. La prueba pasaría o fallaría según el día y la hora en que se ejecute: sería no determinista, porque `cancelar` compara con `datetime.now()` y no puedo controlar ese reloj desde la prueba. Lo mismo pasa con «la cita ya ha pasado»: no puedo crear una cita en el pasado por la API. Se podrá probar en la Parte G, cuando el reloj sea un puerto.
+
+Resultado: `pytest -m caracterizacion -v` → **30 pruebas en verde** (contando cada caso parametrizado), en unos segundos y con PostgreSQL y Mailpit arrancados.
+
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
