@@ -200,4 +200,30 @@ Resultado: `pytest -m caracterizacion -v` → **30 pruebas en verde** (contando 
 
 ## Sesión 3 (Partes G y H)
 
+### Parte G: refactorización a puertos y adaptadores
+
+Cinco commits, uno por paso (G.2 a G.6), con `pytest -m caracterizacion -q` en verde (31 passed) después de G.5 y después de borrar `servicio_citas.py` (evidencia E9).
+
+**¿Qué tres «flechas rojas» del mapa de la Parte B se han convertido en puertos? ¿Por qué el reloj es un puerto y no una llamada a `datetime.now()`?** Las tres: PostgreSQL es ahora el puerto `RepositorioCitas` (adaptador `RepositorioCitasSQL`), el servidor SMTP es el puerto `Notificador` (adaptador `NotificadorSMTP`) y el reloj del sistema es el puerto `Reloj` (adaptador `RelojSistema`). El reloj es un puerto porque la hora actual también es una dependencia externa: si el caso de uso llama a `datetime.now()`, el resultado de las reglas «no se reserva en el pasado» y «se cancela con 24 horas de antelación» depende del momento en que se ejecute la prueba. Con el puerto, en las pruebas le paso un `RelojFijo` y «ahora» es siempre el mismo instante, así que puedo probar exactamente 24 h, 24 h y 1 min o 23 h 59 min de antelación a cualquier hora del día.
+
+### Paso G.8: tiempo y determinismo de la suite (E10a y E10b)
+
+Medición con `scripts/medir_suites.sh` (cinco ejecuciones de cada suite):
+
+```text
+car 31 pruebas · media 1.422 s · 45.9 ms/prueba
+uni 14 pruebas · media 0.016 s · 1.1 ms/prueba
+```
+
+1. **Pregunta:** cuando citas-api tenga 400 pruebas, ¿cuánto tardará la suite si todas fueran como las de caracterización y cuánto si el 90 % fueran unitarias?
+2. **Datos:** tc = 45,9 ms; tu = 1,1 ms; N = 400; f = 0,9.
+3. **Fórmula:** Ttodas = N × tc. Tpirámide = f × N × tu + (1 − f) × N × tc.
+4. **Sustitución:**
+   - Ttodas = 400 × 45,9 ms = 18 360 ms = 18,36 s.
+   - Tpirámide = 0,9 × 400 × 1,1 ms + 0,1 × 400 × 45,9 ms = 396 ms + 1 836 ms = 2 232 ms ≈ 2,23 s.
+   - Cociente = 18,36 / 2,23 ≈ 8,2.
+5. **Comprobación de sentido:** el cociente (8,2) está entre 1 y tc / tu = 45,9 / 1,1 ≈ 41,7, como debe.
+6. **Interpretación y decisión:** con la pirámide la suite es unas 8 veces más rápida. Mi suite unitaria **cumple RC-3** del plan: las 14 pruebas tardan 0,016 s de media (muy por debajo de 5 s), pasan con Docker parado (E10b: `docker ps` no lista ningún contenedor) y dan el mismo resultado en las cinco ejecuciones (14 passed las cinco veces). Y **la prueba de las 24 horas ya es determinista**: usa un `RelojFijo` y pasa igual a cualquier hora y cualquier día, cosa que en la Parte E era imposible.
+
+
 ## Sesión 4 (Partes I y J)

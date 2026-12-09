@@ -171,3 +171,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** refactorizar citas-api a puertos y adaptadores sin cambiar su comportamiento
 - **Qué hace (con mis palabras; línea a línea si es corto):** El dominio tiene las reglas como funciones puras que reciben la hora como parámetro y lanzan errores propios, sin HTTP. Los puertos son tres Protocol (repositorio, notificador y reloj). Los casos de uso reciben esos puertos por el constructor y solo hablan con el exterior a través de ellos. Los adaptadores implementan los puertos con SQLAlchemy, smtplib y `datetime.now()`. `app.py` es la raíz de composición: elige los adaptadores reales y traduce los errores de dominio a 404, 409 o 422. Cada paso se commiteó solo si las pruebas de caracterización seguían en verde.
 - **Evidencia de ejecución:** E9 (commits por paso y 31 pruebas de caracterización en verde sin `servicio_citas.py`)
+
+## Entrada 19
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con los commits de la refactorización y las evidencias E9, E10a y E10b, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/unit/dobles.py` (el de la guía), `tests/unit/test_casos_de_uso.py` (las dos de la guía y el resto completadas), `tests/unit/test_api.py`, y la sesión 3 (Parte G) de `docs/lab2-bitacora.md` con el cálculo de la pirámide
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Pasos G.7 y G.8
+- **Propósito (para qué lo necesitaba):** probar las reglas sin Docker con dobles y medir la diferencia de tiempo, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** El repositorio en memoria es un fake, el notificador espía guarda los SMS que se habrían enviado y el reloj fijo es un stub que siempre devuelve la misma hora. Con ellos pruebo los casos de uso: sin profesionales libres no se envía SMS, cancelar una cita inexistente o pasada falla, y la regla de las 24 horas con sus valores límite (24 h 1 min y 24 h exactas se permiten, 23 h 59 min no). `test_api.py` monta la app con `crear_app` y los dobles y comprueba que los errores se traducen a 404 y 422.
+- **Evidencia de ejecución:** E10a (medición) y E10b (14 pruebas unitarias en verde con Docker parado)
