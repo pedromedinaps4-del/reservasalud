@@ -161,3 +161,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** corregir la inyección SQL del historial con una prueba de regresión escrita antes
 - **Qué hace (con mis palabras; línea a línea si es corto):** La prueba reserva una cita de un paciente y pide el historial con un teléfono que intenta inyectar `OR '1'='1'`; espera una lista vacía. La corrección deja la consulta fija con el marcador `:t` y pasa el teléfono como parámetro, así que PostgreSQL lo compara como texto y la condición inyectada ya no se ejecuta.
 - **Evidencia de ejecución:** E7a (rojo, código 1), E7b (verde) y E6 (suite completa en verde)
+
+## Entrada 18
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Captura de la terminal con el PR de la Parte F creado, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `src/citas_api/dominio/errores.py`, `modelos.py` y `puertos.py` (los de la guía), `src/citas_api/aplicacion/citas.py` (`ReservarCita` de la guía; `CancelarCita` y `ConsultarHistorial` completados), `src/citas_api/adaptadores/` (repositorio SQL completado, notificador SMTP y reloj del sistema), `src/citas_api/api/app.py` y `src/citas_api/main.py` (los de la guía, con los puertos por defecto del heredado) y el bloque de órdenes que hace un commit por paso
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Pasos G.2 a G.6
+- **Propósito (para qué lo necesitaba):** refactorizar citas-api a puertos y adaptadores sin cambiar su comportamiento
+- **Qué hace (con mis palabras; línea a línea si es corto):** El dominio tiene las reglas como funciones puras que reciben la hora como parámetro y lanzan errores propios, sin HTTP. Los puertos son tres Protocol (repositorio, notificador y reloj). Los casos de uso reciben esos puertos por el constructor y solo hablan con el exterior a través de ellos. Los adaptadores implementan los puertos con SQLAlchemy, smtplib y `datetime.now()`. `app.py` es la raíz de composición: elige los adaptadores reales y traduce los errores de dominio a 404, 409 o 422. Cada paso se commiteó solo si las pruebas de caracterización seguían en verde.
+- **Evidencia de ejecución:** E9 (commits por paso y 31 pruebas de caracterización en verde sin `servicio_citas.py`)
