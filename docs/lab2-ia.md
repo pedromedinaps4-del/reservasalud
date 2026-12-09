@@ -121,3 +121,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Qué hace (con mis palabras; línea a línea si es corto):**
 - **Evidencia de ejecución:**
 -->
+
+## Entrada 11
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** venga seguimos / [Capturas de la terminal con el merge del PR #6, la evidencia E3 y los rechazos, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** la orden de la evidencia E3 con los puertos 18000 y 18025, un bucle con cinco `curl` de rechazo (la primera versión usaba «pediatria», que no existe, y la corregí a «dermatologia») y la entrada de la sesión 1 en `docs/lab2-bitacora.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Paso 0, Paso A.7, Partes B.2, B.3 y B.4 (`docs/lab2-bitacora.md`)
+- **Propósito (para qué lo necesitaba):** guardar la E3, comprobar las reglas de negocio y redactar la entrada de la sesión 1, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** La E3 reserva una cita de cardiología, consulta el historial del paciente y saca el SMS de Mailpit. El bucle manda cinco reservas que incumplen una regla cada una y muestra el motivo y el código HTTP. La bitácora recoge mis versiones, las reglas de `reservar` y `cancelar` y el mapa con las tres flechas rojas (base de datos, SMTP y reloj).
+- **Evidencia de ejecución:** Evidencia E3 y salida de los rechazos en la bitácora de la sesión 1
