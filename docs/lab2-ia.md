@@ -151,3 +151,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** fijar con pruebas lo que hace hoy citas-api antes de refactorizar, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** Cada prueba sigue preparar, actuar y comprobar: hace una o varias reservas o cancelaciones con el `TestClient` y comprueba la respuesta completa y el SMS en Mailpit. Las entradas no válidas y las horas del horario van en pruebas parametrizadas, una por caso. Dos pruebas fijan comportamientos raros sin corregirlos: el solapamiento de cardiología a las 10:00 y 10:15, y la cita de las 19:30 que termina a las 20:15.
 - **Evidencia de ejecución:** `pytest -m caracterizacion -v` con 30 pruebas en verde (evidencia E6 tras la corrección del Paso E.5)
+
+## Entrada 15
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Capturas de la terminal con el PR #15 creado y la evidencia E7a en rojo, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_seguridad.py` (el de la guía) y el cambio en `historial` de `src/citas_api/servicio_citas.py`: `" WHERE telefono = :t ORDER BY inicio"` con `{"t": tel}` en lugar del f-string
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.5
+- **Propósito (para qué lo necesitaba):** corregir la inyección SQL del historial con una prueba de regresión escrita antes
+- **Qué hace (con mis palabras; línea a línea si es corto):** La prueba reserva una cita de un paciente y pide el historial con un teléfono que intenta inyectar `OR '1'='1'`; espera una lista vacía. La corrección deja la consulta fija con el marcador `:t` y pasa el teléfono como parámetro, así que PostgreSQL lo compara como texto y la condición inyectada ya no se ejecuta.
+- **Evidencia de ejecución:** E7a (rojo, código 1), E7b (verde) y E6 (suite completa en verde)

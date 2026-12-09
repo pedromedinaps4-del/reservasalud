@@ -190,6 +190,14 @@ En `tests/caracterizacion/test_horario.py` las dos tablas son una prueba paramet
 Resultado: `pytest -m caracterizacion -v` → **30 pruebas en verde** (contando cada caso parametrizado), en unos segundos y con PostgreSQL y Mailpit arrancados.
 
 
+### Paso E.5: corregir la inyección SQL con la prueba primero (E7a, E7b y E6)
+
+1. Escribí `tests/caracterizacion/test_seguridad.py`: reserva una cita para +34600111222 y pide el historial con el «teléfono» `x' OR '1'='1`. Lo que debería pasar es que no devuelva nada.
+2. **E7a (rojo):** la prueba falla, con código de salida 1: la API devuelve la cita del otro paciente (Dr. Pablo Santos, dermatología).
+3. Corregí `historial`: la consulta ahora es un texto fijo con un parámetro con nombre (`WHERE telefono = :t`) y el teléfono viaja aparte (`{"t": tel}`), igual que las demás consultas del archivo. Así la base de datos trata el valor siempre como dato y nunca como parte del SQL.
+4. **E7b (verde):** la misma prueba pasa.
+5. **E6:** la suite de caracterización completa sigue en verde (31 pruebas). He cambiado un comportamiento a propósito, y solo ese.
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
