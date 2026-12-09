@@ -131,3 +131,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** guardar la E3, comprobar las reglas de negocio y redactar la entrada de la sesión 1, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** La E3 reserva una cita de cardiología, consulta el historial del paciente y saca el SMS de Mailpit. El bucle manda cinco reservas que incumplen una regla cada una y muestra el motivo y el código HTTP. La bitácora recoge mis versiones, las reglas de `reservar` y `cancelar` y el mapa con las tres flechas rojas (base de datos, SMTP y reloj).
 - **Evidencia de ejecución:** Evidencia E3 y salida de los rechazos en la bitácora de la sesión 1
+
+## Entrada 12
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** [Captura de la terminal con el PR #8 creado, sin texto] / [Archivo de texto con la salida de las evidencias E4 y E5]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** las órdenes de las evidencias E4 y E5 con la clave `pedromedinaps4-del_reservasalud`, las órdenes de C.2, C.3 y C.5 con el puerto 18000, y la sección de la Parte C en `docs/lab2-bitacora.md`. Claude también rellenó en el navegador el borrador privado de aviso de seguridad GHSA-mxqm-8g99-8pw7.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte C, Pasos C.1 a C.5 (`docs/lab2-bitacora.md`)
+- **Propósito (para qué lo necesitaba):** guardar la línea base de SonarQube, medir complejidad, hotspots y deuda, y documentar la inyección SQL, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** La E4 pide a la API pública de SonarQube Cloud las siete medidas de la línea base. La E5 cuenta cuántas veces se ha cambiado cada archivo, quién cambia el servicio y la complejidad de cada función con Ruff. Las dos peticiones de C.5 comparan el historial de un paciente con el que devuelve la consulta inyectada, que trae las citas de todos.
+- **Evidencia de ejecución:** Evidencias E4 y E5, y el borrador de aviso de seguridad
