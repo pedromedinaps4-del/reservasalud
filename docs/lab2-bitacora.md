@@ -235,3 +235,29 @@ Tres contratos de import-linter en `pyproject.toml`: capas (`api > adaptadores >
 **¿Por qué se rompe también el contrato de los casos de uso si no he tocado `aplicacion/`? ¿Qué dice eso de las dependencias transitivas?** Porque `aplicacion/citas.py` importa `citas_api.dominio.modelos`, y `modelos` ahora importa `smtplib` y `sqlalchemy`. La cadena `aplicacion.citas → dominio.modelos → smtplib` hace que los casos de uso dependan de esos módulos aunque no los importen directamente, y el contrato `forbidden` prohíbe tanto las dependencias directas como las indirectas. Una dependencia transitiva se hereda: basta un import en la capa de abajo para contaminar todas las que dependen de ella, y en una revisión que solo mira el diff de `modelos.py` no se vería que también afecta a `aplicacion/`. Por eso conviene comprobarlo con una herramienta que recorra todo el grafo.
 
 ## Sesión 4 (Partes I y J)
+
+### Paso I.1: G0 con pre-commit
+
+`pre-commit install` y `pre-commit run --all-files`: los diez hooks en Passed a la primera. Cada `rev` está fijado por SHA con la versión en un comentario `# frozen:`, porque una etiqueta se puede mover y un SHA no.
+
+| Hook | Qué comprueba y por qué está en G0 |
+|---|---|
+| trailing-whitespace, end-of-file-fixer | Espacios sobrantes y salto de línea final; los corrigen solos y evitan diffs con ruido (excluyen `docs/evidencias/`, que no se retocan) |
+| check-yaml, check-toml | Que `compose.yaml`, el workflow y `pyproject.toml` se pueden leer: un YAML roto rompe todo el pipeline |
+| check-merge-conflict | Que no quedan marcas `<<<<<<<` de un conflicto mal resuelto (me habría servido al juntar las ramas de esta práctica) |
+| check-added-large-files | Que nadie sube por error un archivo de más de 500 KB |
+| ruff-check --fix, ruff-format | Estilo y errores comunes, corrigiendo lo que pueden |
+| gitleaks | Secretos (tokens, contraseñas, claves privadas) antes de que entren en el historial, donde ya habría que rotarlos |
+| import-linter (local) | Los tres contratos de arquitectura de la Parte H |
+
+### Pasos I.2 e I.3: G1 y G2 en el pipeline (E13a)
+
+Desactivé el análisis automático de SonarQube Cloud, guardé el token `reservasalud-ci` como secreto `SONAR_TOKEN` (con `gh secret set`, sin que se vea) y añadí `sonar-project.properties`, el workflow `calidad.yml` y la regla propia de Semgrep `sql-construida-con-cadenas`, que marca cualquier `text()` cuyo argumento no sea un literal fijo: la lección del Paso E.5 convertida en un control.
+
+En el primer PR de los gates, tres jobs en verde (pruebas, Semgrep y SonarQube) y uno en rojo, «G1 · SCA (Trivy)», con `Total: 4 (HIGH: 4, CRITICAL: 0)` en `python-multipart 0.0.17`: CVE-2024-53981, CVE-2026-24486, CVE-2026-42561 y CVE-2026-53539 (E13a).
+
+### Paso I.4: la CVE que bloquea G1 (ADR-0003)
+
+`grep -rn "multipart\|Form(\|UploadFile" src/` no encuentra nada; entró en el commit «wip justificantes», una funcionalidad aplazada; y ningún paquete depende de ella. La eliminé de `requirements.in`, regeneré el lockfile con `pip-compile`, la desinstalé del entorno y las pruebas siguen en verde. La decisión está en `docs/adr/0003-eliminar-python-multipart.md`. El PR que abra Dependabot para subirla de versión se cierra sin fusionar, enlazando la ADR.
+
+**¿Qué ventaja tiene Trivy en el pipeline frente a Dependabot, y Dependabot frente a Trivy?** Trivy en el pipeline actúa en el momento del cambio y **bloquea**: si un PR mete o mantiene una dependencia con una CVE alta, no se puede fusionar, así que lo vulnerable no entra en `main`. Pero solo mira cuando se ejecuta el pipeline: si mañana se publica una CVE nueva de una dependencia que hoy está limpia y nadie abre un PR, Trivy no se entera. Dependabot, en cambio, vigila el repositorio de forma **continua** contra la base de datos de avisos: cuando se publica la CVE nueva, abre una alerta y un PR con la versión corregida aunque nadie toque el código. Lo que no hace es bloquear nada por sí solo. Por eso se complementan: Trivy impide que entre lo conocido; Dependabot avisa de lo que se descubre después.
