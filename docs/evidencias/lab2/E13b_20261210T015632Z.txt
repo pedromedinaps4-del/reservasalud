@@ -1,0 +1,11 @@
+== EVIDENCIA E13b · alumno=E037 · repo=pedromedinaps4-del/reservasalud · rama=ci/gates-g0-g2 · commit=8c1726d · hora=2026-12-10T01:56:32Z
+== QUÉ DEMUESTRA: G1 y G2 en verde: cuatro checks superados
+== ORDEN: gh pr checks
+
+G1 · Build, estilo, arquitectura y pruebas	pass	39s	https://github.com/pedromedinaps4-del/reservasalud/actions/runs/48452254201/job/148831175750	
+G1 · SAST (Semgrep)	pass	28s	https://github.com/pedromedinaps4-del/reservasalud/actions/runs/48452254201/job/148831175795	
+G1 · SCA (Trivy)	pass	26s	https://github.com/pedromedinaps4-del/reservasalud/actions/runs/48452254201/job/148831175527	
+G2 · SonarQube Cloud (Sonar way)	pass	46s	https://github.com/pedromedinaps4-del/reservasalud/actions/runs/48452254201/job/148831491944	
+SonarCloud Code Analysis	pass	26s	https://sonarcloud.io/dashboard?id=pedromedinaps4-del_reservasalud&pullRequest=27	
+
+== CÓDIGO DE SALIDA: 0
