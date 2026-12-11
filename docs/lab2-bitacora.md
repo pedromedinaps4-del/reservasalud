@@ -262,6 +262,23 @@ En el primer PR de los gates, tres jobs en verde (pruebas, Semgrep y SonarQube) 
 
 **¿Qué ventaja tiene Trivy en el pipeline frente a Dependabot, y Dependabot frente a Trivy?** Trivy en el pipeline actúa en el momento del cambio y **bloquea**: si un PR mete o mantiene una dependencia con una CVE alta, no se puede fusionar, así que lo vulnerable no entra en `main`. Pero solo mira cuando se ejecuta el pipeline: si mañana se publica una CVE nueva de una dependencia que hoy está limpia y nadie abre un PR, Trivy no se entera. Dependabot, en cambio, vigila el repositorio de forma **continua** contra la base de datos de avisos: cuando se publica la CVE nueva, abre una alerta y un PR con la versión corregida aunque nadie toque el código. Lo que no hace es bloquear nada por sí solo. Por eso se complementan: Trivy impide que entre lo conocido; Dependabot avisa de lo que se descubre después.
 
+### Paso I.5: G3, CODEOWNERS y la regla definitiva de main
+
+`.github/CODEOWNERS` pone como propietarios de todo el repositorio a mi usuario y al de mi revisor, Víctor (hutsebautvictor-star), que ya es colaborador. En el ruleset «main protegida» activé: 1 aprobación obligatoria, descartar aprobaciones antiguas cuando llegan commits nuevos, revisión obligatoria de un code owner, aprobación del último push, conversaciones resueltas antes de fusionar y los cuatro checks obligatorios con la rama al día («G1 · Build, estilo, arquitectura y pruebas», «G1 · SAST (Semgrep)», «G1 · SCA (Trivy)» y «G2 · SonarQube Cloud (Sonar way)»).
+
+### Paso I.6: cada gate visto fallar (E12 y E14)
+
+| Gate | Prueba de fuego | Resultado | Evidencia |
+|---|---|---|---|
+| G0 | Archivo con un token falso `ghp_…` generado al momento | Gitleaks: regla `github-pat`, `leaks found: 1`; el commit no se crea (código 1) | E12a |
+| G0 | `from sqlalchemy import text` en `dominio/modelos.py` | import-linter rompe dos contratos (dominio y, de forma transitiva, casos de uso); el commit no se crea (código 1) | E12b |
+| G1 | `historial` con la consulta en un f-string, en el PR #28 | «G1 · SAST (Semgrep)» en rojo con mi regla `sql-construida-con-cadenas`; también falla la prueba de inyección | E14a |
+| G3 | PR inocuo #29 (una línea en la bitácora), con los cuatro checks en verde | `gh pr merge` rechazado: «the base branch policy prohibits the merge»; `reviewDecision: REVIEW_REQUIRED` | E14b y E14c |
+
+Los PR #28 y #29 se cerraron sin fusionar y sus ramas se borraron. En el E12b añadí `# noqa: F401` al import para que el hook de Ruff no lo borrara solo antes de que lo viera import-linter.
+
+**¿Y G2?** Si en un PR añado una función nueva en `dominio/modelos.py` sin ninguna prueba que la ejecute, falla la condición de **cobertura del código nuevo ≥ 80 %** de «Sonar way». El umbral se aplica solo al código nuevo para no exigir arreglar todo el pasado de golpe, pero sí impedir que lo nuevo entre sin probar.
+
 ### Paso J.1: cierre del plan v0.1
 
 En `docs/quality/PLAN-ACS.md`, G0 a G3 pasan de «en implantación» a **implantados**, cada uno con su evidencia, y la columna v1.0.0 de §12 queda rellena con lo que mide ahora el repositorio. En §8 añadí cuándo empieza a contar el plazo de corrección (la pregunta de Víctor en el PR del plan) y un riesgo aceptado. `pyproject.toml` pasa a la versión 1.0.0.
