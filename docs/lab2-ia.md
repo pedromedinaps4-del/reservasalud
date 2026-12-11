@@ -221,3 +221,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** convertir la arquitectura de la ADR-0001 en una prueba automática y documentar la decisión, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** import-linter construye el grafo de imports de `citas_api` (incluidos los paquetes externos) y comprueba tres contratos: que cada capa solo importe las de debajo, que el dominio no importe frameworks ni infraestructura y que los casos de uso no importen tecnología. Los dos imports de la prueba de fuego sirven para ver que el control falla de verdad, también por una dependencia transitiva.
 - **Evidencia de ejecución:** E11a (dos contratos rotos, código 1) y E11b (3 kept, 0 broken)
+
+## Entrada 21
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** vamos a seguir / me dice paste your secret, eso que es? / [Capturas de la terminal con pre-commit, el PR #27 y los checks, sin texto]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `.pre-commit-config.yaml`, `.github/workflows/calidad.yml` y `.github/CODEOWNERS` (copiados de `plantillas/` con mis usuarios), `sonar-project.properties` con mis claves, `.semgrep/reservasalud.yml` (la regla de la guía), la eliminación de `python-multipart` de `requirements.in`, `docs/adr/0003-eliminar-python-multipart.md` y la Parte I de `docs/lab2-bitacora.md`. Claude desactivó en el navegador el análisis automático de SonarQube Cloud; el token lo generé y guardé yo.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte I, Pasos I.1 a I.5
+- **Propósito (para qué lo necesitaba):** poner en marcha los gates G0 a G3 y resolver la CVE que bloquea G1, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** pre-commit ejecuta antes de cada commit los hooks de formato, YAML/TOML, conflictos, archivos grandes, Ruff, Gitleaks e import-linter. El workflow lanza en cada PR las pruebas con cobertura, Semgrep con mi regla contra el SQL construido con cadenas, Trivy sobre el lockfile y SonarQube, que espera el veredicto del quality gate. CODEOWNERS hace que cualquier cambio necesite la aprobación de un propietario. Quité `python-multipart` porque no la usa nadie y tenía cuatro CVE altas.
+- **Evidencia de ejecución:** E13a (Trivy en rojo) y E13b (cuatro checks en verde)
