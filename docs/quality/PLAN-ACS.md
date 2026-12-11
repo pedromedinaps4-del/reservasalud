@@ -12,6 +12,8 @@ Cada cambio de este plan se hace por Pull Request, como el código.
 |---|---|---|---|
 | 0.0 | — | — | Plantilla vacía |
 | 0.1 | 2026-12-09 | E037 | Primera versión: alcance, línea base de la Parte C, requisitos RC-1 a RC-6, normativa, roles, DoD, inicio de la estrategia de pruebas, gates G0 a G6, seguridad, métricas, riesgos y revisión |
+| 0.1 · cierre Lab 2 | 2026-12-11 | E037 | G0 a G3 pasan a implantados con su evidencia; columna v1.0.0 de §12 con las mediciones de la Release; riesgo aceptado de la contraseña de desarrollo en §8 |
+| 0.1 · cierre Lab 2 | 2026-12-11 | E037 | G0 a G3 pasan a implantados con su evidencia; columna v1.0.0 de §12 con las mediciones de la Release; riesgo aceptado de la contraseña de desarrollo en §8 |
 
 ## 1. Propósito, alcance y contexto  ·  Lab 2
 
@@ -93,10 +95,10 @@ Pirámide objetivo: muchas pruebas **unitarias** de los casos de uso con dobles 
 
 | Gate | Criterio | Umbral | Acción | Responsable | Evidencia | Estado |
 |---|---|---|---|---|---|---|
-| G0 · pre-commit | Estilo, secretos y arquitectura antes de cada commit | 0 errores de Ruff (incluido V(G) ≤ 10), 0 secretos de Gitleaks, 0 contratos rotos de import-linter | Hard (el commit no se crea) | Autor | Salida de `pre-commit run --all-files` | En implantación (Lab 2) |
-| G1 · pipeline del PR | Build, pruebas, SAST y SCA en cada PR | Build correcto; 100 % de pruebas en verde; 0 hallazgos de Semgrep de severidad ERROR; 0 CVE altas o críticas con arreglo en Trivy | Hard (check obligatorio para fusionar) | Autor | Ejecución de GitHub Actions enlazada en el PR | En implantación (Lab 2) |
-| G2 · código nuevo | Calidad del código nuevo («Clean as You Code») | Quality gate «Sonar way»: 0 issues nuevos, hotspots nuevos revisados, cobertura nueva ≥ 80 %, duplicación nueva ≤ 3 % | Hard (check obligatorio) | Autor | Comentario y estado de SonarQube Cloud en el PR | En implantación (Lab 2) |
-| G3 · revisión | Aprobación de un propietario del código | ≥ 1 aprobación de CODEOWNERS, conversaciones resueltas | Hard (ruleset de `main`) | Revisor asignado | Aprobación en el PR | En implantación (Lab 2) |
+| G0 · pre-commit | Estilo, secretos y arquitectura antes de cada commit | 0 errores de Ruff (incluido V(G) ≤ 10), 0 secretos de Gitleaks, 0 contratos rotos de import-linter | Hard (el commit no se crea) | Autor | `.pre-commit-config.yaml`; E12a (Gitleaks bloquea un token) y E12b (import-linter bloquea un import) | **Implantado** (Lab 2) |
+| G1 · pipeline del PR | Build, pruebas, SAST y SCA en cada PR | Build correcto; 100 % de pruebas en verde; 0 hallazgos de Semgrep de severidad ERROR; 0 CVE altas o críticas con arreglo en Trivy | Hard (check obligatorio para fusionar) | Autor | Checks «G1 · Build, estilo, arquitectura y pruebas», «G1 · SAST (Semgrep)» y «G1 · SCA (Trivy)»; E13a, E13b y E14a | **Implantado** (Lab 2) |
+| G2 · código nuevo | Calidad del código nuevo («Clean as You Code») | Quality gate «Sonar way»: 0 issues nuevos, hotspots nuevos revisados, cobertura nueva ≥ 80 %, duplicación nueva ≤ 3 % | Hard (check obligatorio) | Autor | Check «G2 · SonarQube Cloud (Sonar way)» con `sonar.qualitygate.wait=true`; E13b | **Implantado** (Lab 2) |
+| G3 · revisión | Aprobación de un propietario del código | ≥ 1 aprobación de CODEOWNERS, conversaciones resueltas | Hard (ruleset de `main`) | Revisor asignado | `.github/CODEOWNERS` y ruleset «main protegida» (1 aprobación de code owner, último push aprobado, conversaciones resueltas, 4 checks obligatorios); E14b y E14c | **Implantado** (Lab 2) |
 | G4 · despliegue | Imagen firmada y verificada antes de desplegar | Por definir en el Lab 4 | Hard | Autor | Por definir | Planificado |
 | G5 · pruebas avanzadas | Eficacia de las pruebas | Por definir en el Lab 3 (puntuación de mutación) | Soft al principio | Autor | Por definir | Planificado |
 | G6 · producción | Salud tras el despliegue | Por definir en el Lab 5 (SLO y presupuesto de error) | Hard (rollback) | Autor | Por definir | Planificado |
@@ -113,6 +115,10 @@ Pirámide objetivo: muchas pruebas **unitarias** de los casos de uso con dobles 
 - Vulnerabilidades: se registran en avisos de seguridad privados de GitHub, nunca en Issues públicos. Primer caso: GHSA-mxqm-8g99-8pw7 (inyección SQL, crítica), que se corrige con una prueba de regresión en la Parte E.
 - `main` protegida: sin force-push ni borrado, y todo entra por PR.
 
+**Cuándo empieza a contar el plazo.** El plazo de corrección empieza cuando el hallazgo se **confirma** en el triaje, no cuando lo detecta la herramienta. En ese momento se abre un aviso de seguridad privado de GitHub (Security → Advisories): su fecha de creación es el inicio del plazo, y la fecha de fusión del PR que lo corrige (con la versión corregida en el aviso) es el cierre. Para hallazgos de dependencias sin aviso propio sirven la fecha de la alerta de Dependabot o la ejecución del pipeline enlazada en `INDICE.md`. Ejemplo: GHSA-mxqm-8g99-8pw7 (inyección SQL, crítica) se abrió el 9/12/2026 y se corrigió el mismo día con el PR #17, dentro de las 48 horas.
+
+**Riesgo aceptado al cierre del Lab 2.** SonarQube mantiene abierta una vulnerabilidad BLOCKER (`secrets:S6698`): la URL por defecto de PostgreSQL en `src/citas_api/api/app.py` lleva la contraseña del contenedor de desarrollo de `compose.yaml`. No es una credencial de producción, pero se corregirá en el Lab 4 exigiendo `DATABASE_URL` en el entorno y gestionando el secreto fuera del código. Responsable: autor; aprueba: Tech Lead.
+
 ## 9. Despliegue y gestión de cambios  ·  Lab 4
 
 ## 10. Observabilidad e incidentes  ·  Lab 5
@@ -123,15 +129,15 @@ Pirámide objetivo: muchas pruebas **unitarias** de los casos de uso con dobles 
 
 | Métrica | Fuente | Línea base v0.9 (Parte C) | v1.0.0 (Parte J) |
 |---|---|---|---|
-| Vulnerabilidades (SonarQube) | SonarQube Cloud | 9 (seguridad E) | |
-| Ratio de deuda técnica | SonarQube Cloud | 0,2 % (A) | |
-| Duplicaciones | SonarQube Cloud | 0,0 % | |
-| V(G) máxima | Ruff C901 | 13 (`reservar`) | |
-| Cobertura | pytest-cov / SonarQube | Sin medir | |
-| Pruebas automáticas | pytest | 1 | |
-| Tiempo de la suite unitaria | `scripts/medir_suites.sh` | No existe | |
-| Contratos de arquitectura | import-linter | No existen | |
-| Commits con Conventional Commits | `git log` | 4 de 15 | |
+| Vulnerabilidades (SonarQube) | SonarQube Cloud | 9 (seguridad E) | 1 (seguridad E): contraseña por defecto de desarrollo en `api/app.py`, riesgo aceptado en §8; la inyección SQL está corregida |
+| Ratio de deuda técnica | SonarQube Cloud | 0,2 % (A) | 0,0 % (A), 0 code smells |
+| Duplicaciones | SonarQube Cloud | 0,0 % | 0,0 % |
+| V(G) máxima | Ruff C901 | 13 (`reservar`) | 8 (`validar_solicitud`); ninguna función supera 10 |
+| Cobertura | pytest-cov / SonarQube | Sin medir | 99,3 % |
+| Pruebas automáticas | pytest | 1 | 45 (31 de caracterización y 14 unitarias) |
+| Tiempo de la suite unitaria | `scripts/medir_suites.sh` | No existe | 0,016 s de media (1,1 ms por prueba, sin Docker; E10a y E10b) |
+| Contratos de arquitectura | import-linter | No existen | 3 cumplidos, 0 rotos (E11b) |
+| Commits con Conventional Commits | `git log` | 4 de 15 | 4 de 15 heredados; todos los commits nuevos del Lab 2 |
 
 ## 13. Riesgos  ·  Lab 2
 

@@ -231,3 +231,23 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** poner en marcha los gates G0 a G3 y resolver la CVE que bloquea G1, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** pre-commit ejecuta antes de cada commit los hooks de formato, YAML/TOML, conflictos, archivos grandes, Ruff, Gitleaks e import-linter. El workflow lanza en cada PR las pruebas con cobertura, Semgrep con mi regla contra el SQL construido con cadenas, Trivy sobre el lockfile y SonarQube, que espera el veredicto del quality gate. CODEOWNERS hace que cualquier cambio necesite la aprobación de un propietario. Quité `python-multipart` porque no la usa nadie y tenía cuatro CVE altas.
 - **Evidencia de ejecución:** E13a (Trivy en rojo) y E13b (cuatro checks en verde)
+
+## Entrada 23
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** acepta todos los prs y comprueba que victor haya aceptado los nuestros y lo que le falta por hacer / bueno vamos a terminar lo que nos quede
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** los scripts `j1.py` y `j1b.py` (fuera del repositorio) que actualizan `docs/quality/PLAN-ACS.md`, `pyproject.toml`, `docs/evidencias/lab2/INDICE.md`, la bitácora y esta declaración; las órdenes de la Release v1.0.0 y del paquete de evidencias. Claude también publicó en GitHub, a petición mía, las revisiones de los PR #9 y #17 de Víctor (F.4) y mi respuesta a su `question:` en el PR #12.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F.4 y Parte J
+- **Propósito (para qué lo necesitaba):** revisar el trabajo de mi compañero, cerrar el plan v0.1 con las métricas de la Release y publicar la versión 1.0.0, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Los scripts cambian el estado de G0 a G3 a implantados con su evidencia, rellenan la columna v1.0.0 con las medidas actuales (SonarQube, Ruff, pytest e import-linter), explican cuándo empieza el plazo de corrección, documentan el riesgo aceptado de la contraseña de desarrollo, suben la versión a 1.0.0 y completan los enlaces de `INDICE.md`. La Release etiqueta `main` como v1.0.0 y lleva adjunto el paquete de evidencias con su suma SHA-256.
+- **Evidencia de ejecución:** PR del cierre del plan y E15
+
+## Entrada 23
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** acepta todos los prs y comprueba que victor haya aceptado los nuestros y lo que le falta por hacer / bueno vamos a terminar lo que nos quede
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** los scripts `j1.py` y `j1b.py` (fuera del repositorio) que actualizan `docs/quality/PLAN-ACS.md`, `pyproject.toml`, `docs/evidencias/lab2/INDICE.md`, la bitácora y esta declaración; las órdenes de la Release v1.0.0 y del paquete de evidencias. Claude también publicó en GitHub, a petición mía, las revisiones de los PR #9 y #17 de Víctor (F.4) y mi respuesta a su `question:` en el PR #12.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F.4 y Parte J
+- **Propósito (para qué lo necesitaba):** revisar el trabajo de mi compañero, cerrar el plan v0.1 con las métricas de la Release y publicar la versión 1.0.0, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Los scripts cambian el estado de G0 a G3 a implantados con su evidencia, rellenan la columna v1.0.0 con las medidas actuales (SonarQube, Ruff, pytest e import-linter), explican cuándo empieza el plazo de corrección, documentan el riesgo aceptado de la contraseña de desarrollo, suben la versión a 1.0.0 y completan los enlaces de `INDICE.md`. La Release etiqueta `main` como v1.0.0 y lleva adjunto el paquete de evidencias con su suma SHA-256.
+- **Evidencia de ejecución:** PR del cierre del plan y E15
