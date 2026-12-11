@@ -13,7 +13,6 @@ Cada cambio de este plan se hace por Pull Request, como el código.
 | 0.0 | — | — | Plantilla vacía |
 | 0.1 | 2026-12-09 | E037 | Primera versión: alcance, línea base de la Parte C, requisitos RC-1 a RC-6, normativa, roles, DoD, inicio de la estrategia de pruebas, gates G0 a G6, seguridad, métricas, riesgos y revisión |
 | 0.1 · cierre Lab 2 | 2026-12-11 | E037 | G0 a G3 pasan a implantados con su evidencia; columna v1.0.0 de §12 con las mediciones de la Release; riesgo aceptado de la contraseña de desarrollo en §8 |
-| 0.1 · cierre Lab 2 | 2026-12-11 | E037 | G0 a G3 pasan a implantados con su evidencia; columna v1.0.0 de §12 con las mediciones de la Release; riesgo aceptado de la contraseña de desarrollo en §8 |
 
 ## 1. Propósito, alcance y contexto  ·  Lab 2
 

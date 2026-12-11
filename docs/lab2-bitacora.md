@@ -276,18 +276,3 @@ En `docs/quality/PLAN-ACS.md`, G0 a G3 pasan de «en implantación» a **implant
 | Contratos de arquitectura | no existían | 3 cumplidos |
 
 Lo que más ha cambiado no lo recoge la nota de mantenibilidad, que ya era A: la complejidad máxima bajó de 13 a 8, las reglas se prueban sin Docker en milisegundos y la arquitectura se comprueba sola en cada commit. La vulnerabilidad que queda es la contraseña del Postgres de desarrollo como valor por defecto; no es una credencial real, pero SonarQube la marca como BLOCKER y la dejo como riesgo aceptado con responsable y plazo (Lab 4).
-
-### Paso J.1: cierre del plan v0.1
-
-En `docs/quality/PLAN-ACS.md`, G0 a G3 pasan de «en implantación» a **implantados**, cada uno con su evidencia, y la columna v1.0.0 de §12 queda rellena con lo que mide ahora el repositorio. En §8 añadí cuándo empieza a contar el plazo de corrección (la pregunta de Víctor en el PR del plan) y un riesgo aceptado. `pyproject.toml` pasa a la versión 1.0.0.
-
-| Métrica | v0.9 (Parte C) | v1.0.0 |
-|---|---|---|
-| Vulnerabilidades (SonarQube) | 9 (seguridad E) | 1 (contraseña por defecto de desarrollo en `api/app.py`, riesgo aceptado) |
-| Ratio de deuda técnica | 0,2 % (A) | 0,0 % (A) |
-| V(G) máxima | 13 (`reservar`) | 8 (`validar_solicitud`) |
-| Cobertura | sin medir | 99,3 % |
-| Pruebas | 1 | 45 (31 de caracterización y 14 unitarias) |
-| Contratos de arquitectura | no existían | 3 cumplidos |
-
-Lo que más ha cambiado no lo recoge la nota de mantenibilidad, que ya era A: la complejidad máxima bajó de 13 a 8, las reglas se prueban sin Docker en milisegundos y la arquitectura se comprueba sola en cada commit. La vulnerabilidad que queda es la contraseña del Postgres de desarrollo como valor por defecto; no es una credencial real, pero SonarQube la marca como BLOCKER y la dejo como riesgo aceptado con responsable y plazo (Lab 4).
