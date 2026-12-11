@@ -231,3 +231,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** poner en marcha los gates G0 a G3 y resolver la CVE que bloquea G1, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** pre-commit ejecuta antes de cada commit los hooks de formato, YAML/TOML, conflictos, archivos grandes, Ruff, Gitleaks e import-linter. El workflow lanza en cada PR las pruebas con cobertura, Semgrep con mi regla contra el SQL construido con cadenas, Trivy sobre el lockfile y SonarQube, que espera el veredicto del quality gate. CODEOWNERS hace que cualquier cambio necesite la aprobación de un propietario. Quité `python-multipart` porque no la usa nadie y tenía cuatro CVE altas.
 - **Evidencia de ejecución:** E13a (Trivy en rojo) y E13b (cuatro checks en verde)
+
+## Entrada 22
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** venga / bueno vamos a terminar lo que nos quede / no me deja escribir en la terminal, que hago? / [Capturas y salidas de la terminal de las pruebas de fuego]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** las órdenes de las pruebas de fuego E12a, E12b, E14a, E14b y E14c (token falso generado al momento, import prohibido con `# noqa: F401`, consulta con f-string en una rama de prueba y PR inocuo), y la Parte I.5 e I.6 de `docs/lab2-bitacora.md`. Claude endureció en el navegador el ruleset «main protegida»; la verificación de identidad la hice yo.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte I, Pasos I.5 e I.6
+- **Propósito (para qué lo necesitaba):** demostrar que cada gate bloquea lo que debe, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Cada prueba rompe a propósito una regla de un gate y guarda la salida con `evidencia.sh`: Gitleaks y import-linter impiden el commit (G0), Semgrep pone en rojo el PR con SQL construido con cadenas (G1) y la regla de `main` no deja fusionar un PR sin la aprobación del code owner (G3). Los PR de prueba se cierran sin fusionar.
+- **Evidencia de ejecución:** E12a, E12b, E14a, E14b y E14c
