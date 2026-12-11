@@ -1,0 +1,7 @@
+== EVIDENCIA E14c · alumno=E037 · repo=pedromedinaps4-del/reservasalud · rama=prueba/g3 · commit=55b2d16 · hora=2026-12-11T11:47:55Z
+== QUÉ DEMUESTRA: G3: estado del PR sin aprobación
+== ORDEN: gh pr view --json mergeStateStatus,reviewDecision
+
+{"mergeStateStatus":"BLOCKED","reviewDecision":"REVIEW_REQUIRED"}
+
+== CÓDIGO DE SALIDA: 0

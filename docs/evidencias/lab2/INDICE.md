@@ -21,3 +21,6 @@
 | E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261210T015632Z.txt](E13b_20261210T015632Z.txt) | `8c1726d` |  |
 | E12a | G0: Gitleaks bloquea un secreto | [E12a_20261210T021320Z.txt](E12a_20261210T021320Z.txt) | `fa54884` |  |
 | E12b | G0: import-linter bloquea un import prohibido | [E12b_20261210T021320Z.txt](E12b_20261210T021320Z.txt) | `fa54884` |  |
+| E14a | G1: Semgrep bloquea SQL construido con cadenas | [E14a_20261211T114109Z.txt](E14a_20261211T114109Z.txt) | `af36101` | PR #28 (cerrado sin fusionar) |
+| E14b | G3: la fusión sin aprobación se rechaza | [E14b_20261211T114754Z.txt](E14b_20261211T114754Z.txt) | `55b2d16` | PR #29 (cerrado sin fusionar) |
+| E14c | G3: estado del PR sin aprobación | [E14c_20261211T114755Z.txt](E14c_20261211T114755Z.txt) | `55b2d16` | PR #29 (cerrado sin fusionar) |
