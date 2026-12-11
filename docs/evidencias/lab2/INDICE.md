@@ -19,3 +19,5 @@
 | E11b | Tres contratos de arquitectura cumplidos | [E11b_20261209T224748Z.txt](E11b_20261209T224748Z.txt) | `378a8e4` |  |
 | E13a | G1 en rojo: Trivy bloquea la CVE de python-multipart | [E13a_20261209T231232Z.txt](E13a_20261209T231232Z.txt) | `c2dd268` |  |
 | E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261210T015632Z.txt](E13b_20261210T015632Z.txt) | `8c1726d` |  |
+| E12a | G0: Gitleaks bloquea un secreto | [E12a_20261210T021320Z.txt](E12a_20261210T021320Z.txt) | `fa54884` |  |
+| E12b | G0: import-linter bloquea un import prohibido | [E12b_20261210T021320Z.txt](E12b_20261210T021320Z.txt) | `fa54884` |  |
