@@ -241,3 +241,13 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Propósito (para qué lo necesitaba):** demostrar que cada gate bloquea lo que debe, por indicación del profesor
 - **Qué hace (con mis palabras; línea a línea si es corto):** Cada prueba rompe a propósito una regla de un gate y guarda la salida con `evidencia.sh`: Gitleaks y import-linter impiden el commit (G0), Semgrep pone en rojo el PR con SQL construido con cadenas (G1) y la regla de `main` no deja fusionar un PR sin la aprobación del code owner (G3). Los PR de prueba se cierran sin fusionar.
 - **Evidencia de ejecución:** E12a, E12b, E14a, E14b y E14c
+
+## Entrada 23
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** acepta todos los prs y comprueba que victor haya aceptado los nuestros y lo que le falta por hacer / bueno vamos a terminar lo que nos quede
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** los scripts `j1.py` y `j1b.py` (fuera del repositorio) que actualizan `docs/quality/PLAN-ACS.md`, `pyproject.toml`, `docs/evidencias/lab2/INDICE.md`, la bitácora y esta declaración; las órdenes de la Release v1.0.0 y del paquete de evidencias. Claude también publicó en GitHub, a petición mía, las revisiones de los PR #9 y #17 de Víctor (F.4) y mi respuesta a su `question:` en el PR #12.
+- **Dónde lo usé (parte, archivo o pregunta):** Parte F.4 y Parte J
+- **Propósito (para qué lo necesitaba):** revisar el trabajo de mi compañero, cerrar el plan v0.1 con las métricas de la Release y publicar la versión 1.0.0, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** Los scripts cambian el estado de G0 a G3 a implantados con su evidencia, rellenan la columna v1.0.0 con las medidas actuales (SonarQube, Ruff, pytest e import-linter), explican cuándo empieza el plazo de corrección, documentan el riesgo aceptado de la contraseña de desarrollo, suben la versión a 1.0.0 y completan los enlaces de `INDICE.md`. La Release etiqueta `main` como v1.0.0 y lleva adjunto el paquete de evidencias con su suma SHA-256.
+- **Evidencia de ejecución:** PR del cierre del plan y E15
