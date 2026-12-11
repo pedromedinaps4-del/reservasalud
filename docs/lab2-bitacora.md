@@ -293,3 +293,7 @@ En `docs/quality/PLAN-ACS.md`, G0 a G3 pasan de «en implantación» a **implant
 | Contratos de arquitectura | no existían | 3 cumplidos |
 
 Lo que más ha cambiado no lo recoge la nota de mantenibilidad, que ya era A: la complejidad máxima bajó de 13 a 8, las reglas se prueban sin Docker en milisegundos y la arquitectura se comprueba sola en cada commit. La vulnerabilidad que queda es la contraseña del Postgres de desarrollo como valor por defecto; no es una credencial real, pero SonarQube la marca como BLOCKER y la dejo como riesgo aceptado con responsable y plazo (Lab 4).
+
+### Paso J.2: Release v1.0.0
+
+Con el PR #33 fusionado, etiqueté `main` (`dba235b`) como **v1.0.0** con `gh release create` y notas generadas a partir de los PR. `paquete_evidencias.sh` empaquetó las 23 evidencias en `evidencias-lab2-E037.tar.gz` junto con su suma SHA-256, y ambos archivos van adjuntos a la Release. La E15 guarda la salida de `gh release view` con la etiqueta, la URL y los dos adjuntos.
