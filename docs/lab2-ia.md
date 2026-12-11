@@ -142,6 +142,16 @@ Los siete campos son obligatorios; si fue solo como tutor o para la ortografía,
 - **Qué hace (con mis palabras; línea a línea si es corto):** La E4 pide a la API pública de SonarQube Cloud las siete medidas de la línea base. La E5 cuenta cuántas veces se ha cambiado cada archivo, quién cambia el servicio y la complejidad de cada función con Ruff. Las dos peticiones de C.5 comparan el historial de un paciente con el que devuelve la consulta inyectada, que trae las citas de todos.
 - **Evidencia de ejecución:** Evidencias E4 y E5, y el borrador de aviso de seguridad
 
+## Entrada 13
+
+- **Herramienta:** Claude (claude.ai)
+- **Prompt (literal, copiado tal cual):** ISSUE=$(gh issue create --title "Diagnóstico de la Parte C..." ...) [pegué los comandos del PR de la Parte C para seguir]
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `docs/quality/PLAN-ACS.md` (versión 0.1) y `docs/adr/0001-arquitectura-hexagonal.md`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte D, Pasos D.1 a D.3
+- **Propósito (para qué lo necesitaba):** redactar el plan de ACS v0.1 con los requisitos RC-n a partir de mi línea base y la ADR de la arquitectura hexagonal, por indicación del profesor
+- **Qué hace (con mis palabras; línea a línea si es corto):** El plan fija qué es citas-api, la línea base de la Parte C, seis requisitos medibles (seguridad, arquitectura, pruebas sin Docker, V(G) ≤ 10, cobertura nueva ≥ 80 % y un SLO para el Lab 5), la normativa, los roles, cuándo está terminado un PR, los gates G0 a G6 con sus cinco elementos, los plazos de seguridad, las métricas y los riesgos. La ADR explica por qué pasamos a puertos y adaptadores con los datos de la Parte C, qué otras opciones había y con qué indicador sabremos si nos equivocamos.
+- **Evidencia de ejecución:** PR del plan de ACS v0.1
+
 ## Entrada 14
 
 - **Herramienta:** Claude (claude.ai)
